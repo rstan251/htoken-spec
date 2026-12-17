@@ -2,10 +2,12 @@
 
 **Human-Token Labor Accounting for AI-Augmented Organizations**
 
+> **Superseded by [HTOKEN-SPEC-v1.1.md](./HTOKEN-SPEC-v1.1.md)** (1.1.0). This file is the 1.0.0 snapshot and remains for reference.
+
 ---
 
 **Specification Version:** 1.0.0
-**Status:** Draft
+**Status:** Draft (superseded)
 **Date:** 2026-03-14
 **Author:** Roberto Stanley, Iron Noodle Technologies LLC
 **License:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) — Attribution required
