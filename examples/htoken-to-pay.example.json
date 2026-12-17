@@ -1,0 +1,61 @@
+{
+  "spec_version": "1.1.0",
+  "description": "EXAMPLE conversion of HTOKEN hours to pay using the Section 20 rule and the BLS OEWS REFERENCE registry. The hours and task are illustrative; the hourly rates are REFERENCE values copied from examples/role-pay-registry.us-bls-oews-may-2025.json.",
+  "conversion_rule": "htoken_cost = htoken_hours × resolved_hourly_rate",
+  "time_definition": "Section 5.1: the HTOKEN time dimension is duration in hours (htoken_hours).",
+  "cases": [
+    {
+      "id": "developer-half-hour",
+      "value_kind": "EXAMPLE",
+      "htoken_role_id": "developer",
+      "htoken_hours": 0.5,
+      "resolved_hourly_rate": 71.2,
+      "currency": "USD",
+      "htoken_rate_source": "published_reference",
+      "htoken_rate_as_of": "2025-05",
+      "htoken_rate_source_ref": "https://www.bls.gov/news.release/ocwage.t01.htm",
+      "htoken_cost": 35.6,
+      "notes": "0.5 × 71.20 = 35.60. BLS mean wage, not a software-company billable rate."
+    },
+    {
+      "id": "designer-one-hour",
+      "value_kind": "EXAMPLE",
+      "htoken_role_id": "designer",
+      "htoken_hours": 1.0,
+      "resolved_hourly_rate": 33.92,
+      "currency": "USD",
+      "htoken_rate_source": "published_reference",
+      "htoken_rate_as_of": "2025-05",
+      "htoken_rate_source_ref": "https://www.bls.gov/news.release/ocwage.t01.htm",
+      "htoken_cost": 33.92,
+      "notes": "1.0 × 33.92 = 33.92 (graphic designer mean hourly wage)."
+    },
+    {
+      "id": "analyst-two-hours",
+      "value_kind": "EXAMPLE",
+      "htoken_role_id": "analyst",
+      "htoken_hours": 2.0,
+      "resolved_hourly_rate": 54.71,
+      "currency": "USD",
+      "htoken_rate_source": "published_reference",
+      "htoken_rate_as_of": "2025-05",
+      "htoken_rate_source_ref": "https://www.bls.gov/news.release/ocwage.t01.htm",
+      "htoken_cost": 109.42,
+      "notes": "2.0 × 54.71 = 109.42 (management analyst mean hourly wage)."
+    },
+    {
+      "id": "lawyer-contract-override",
+      "value_kind": "EXAMPLE",
+      "htoken_role_id": "lawyer",
+      "htoken_hours": 0.5,
+      "published_reference_rate": 89.35,
+      "resolved_hourly_rate": 300.0,
+      "currency": "USD",
+      "htoken_rate_source": "contract",
+      "htoken_rate_as_of": "2026-01",
+      "htoken_rate_source_ref": "EXAMPLE engagement letter — not a published wage",
+      "htoken_cost": 150.0,
+      "notes": "Section 20.4: a contract/billable rate (300 USD/hr) overrides the BLS REFERENCE mean wage (89.35 USD/hr). 0.5 × 300 = 150. Matches the legal use-case narrative in Section 16.1, which is billable, not OEWS."
+    }
+  ]
+}

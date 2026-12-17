@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ironnoodle.com/htoken/schema/htoken-role-pay-registry.schema.json",
+  "title": "HTOKEN Role-Based Pay Registry",
+  "description": "A table of job roles with hourly average pay used to convert HTOKEN hours into money (HTOKEN spec Section 20).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "registry_id",
+    "spec_version",
+    "status",
+    "pay_unit",
+    "currency",
+    "as_of",
+    "source_ref",
+    "roles"
+  ],
+  "properties": {
+    "registry_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable identifier for this registry document."
+    },
+    "spec_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "HTOKEN specification version this registry conforms to."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["REFERENCE", "EXAMPLE"],
+      "description": "REFERENCE = sourced public statistics. EXAMPLE = illustrative only, not authoritative."
+    },
+    "label": {
+      "type": "string"
+    },
+    "pay_unit": {
+      "const": "hourly",
+      "description": "HTOKEN 1.1 prices labor in hours (Section 5.1 / 5.2)."
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
+      "description": "ISO 4217 currency code."
+    },
+    "geography": {
+      "type": "string",
+      "description": "Coverage of the default figures, e.g. US-national."
+    },
+    "wage_statistic": {
+      "type": "string",
+      "description": "Which published statistic average_pay represents, e.g. mean_hourly."
+    },
+    "as_of": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$",
+      "description": "Survey period or effective date (YYYY-MM or YYYY-MM-DD)."
+    },
+    "published": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "source_ref": {
+      "$ref": "#/$defs/sourceRef"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "override_policy": {
+      "type": "string",
+      "description": "Human-readable statement of Section 20.4 precedence."
+    },
+    "roles": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/roleEntry" }
+    }
+  },
+  "$defs": {
+    "sourceRef": {
+      "description": "Provenance for a pay figure. String URI/citation or a structured object.",
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["citation"],
+          "properties": {
+            "publisher": { "type": "string" },
+            "dataset": { "type": "string" },
+            "survey_period": { "type": "string" },
+            "table": { "type": "string" },
+            "url": { "type": "string", "format": "uri" },
+            "citation": { "type": "string", "minLength": 1 },
+            "notes": { "type": "string" }
+          }
+        }
+      ]
+    },
+    "roleEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role_id",
+        "display_name",
+        "pay_unit",
+        "currency",
+        "average_pay",
+        "source_ref",
+        "as_of"
+      ],
+      "properties": {
+        "role_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "description": "Stable role key used as htoken_role_id on ledger entries."
+        },
+        "display_name": { "type": "string", "minLength": 1 },
+        "soc_code": {
+          "type": "string",
+          "pattern": "^[0-9]{2}-[0-9]{4}$",
+          "description": "U.S. SOC 2018 code when citing BLS OEWS."
+        },
+        "soc_title": { "type": "string" },
+        "pay_unit": { "const": "hourly" },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+        "average_pay": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Average pay per hour in currency."
+        },
+        "wage_statistic": { "type": "string" },
+        "geography": { "type": "string" },
+        "as_of": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$"
+        },
+        "source_ref": { "$ref": "#/$defs/sourceRef" },
+        "value_kind": {
+          "type": "string",
+          "enum": ["REFERENCE", "EXAMPLE"]
+        },
+        "workflow_hint": { "type": "string" },
+        "notes": { "type": "string" }
+      }
+    }
+  }
+}

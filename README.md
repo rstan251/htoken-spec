@@ -205,7 +205,7 @@ These numbers power proposals, board reports, and automation decisions. They mus
 
 ## Specification
 
-**[HTOKEN-SPEC-v1.0.md](./HTOKEN-SPEC-v1.0.md)** -- The full 19-section standard specification.
+**[HTOKEN-SPEC-v1.1.md](./HTOKEN-SPEC-v1.1.md)** -- The current standard (v1.1.0). The [v1.0.0 snapshot](./HTOKEN-SPEC-v1.0.md) is kept for reference.
 
 Covers:
 - Definitions and core principles
@@ -219,6 +219,36 @@ Covers:
 - Implementation requirements
 - Security considerations and access control
 - Four industry use cases
+- Role-based pay lookup (Section 20): role registry, HTOKEN-hours → pay conversion, and BLS OEWS REFERENCE rates
+
+See [CHANGELOG.md](./CHANGELOG.md) for version history.
+
+---
+
+## Role-Based Pay Lookup (v1.1)
+
+Human-effort on the ledger is priced in money from a **role**, when a named worker's contract rate is not used.
+
+```
+htoken_cost = htoken_hours × resolved_hourly_rate
+```
+
+`htoken_hours` is the spec's time unit (Section 5.1). `resolved_hourly_rate` comes from a role registry (`role_id`, display name, hourly unit, currency, average pay, `source_ref`, `as_of`), with this precedence: contract → org table → regional/market → published REFERENCE → labeled EXAMPLE custom.
+
+The shipped U.S. table is **REFERENCE**, not invented: U.S. BLS Occupational Employment and Wage Statistics, May 2025, Table 1, national **mean hourly wage** ([source](https://www.bls.gov/news.release/ocwage.t01.htm)). Example: `developer` (SOC 15-1252) = $71.20/hr as of 2025-05. These are employer-paid wages, not billable rates.
+
+| Artifact | Path |
+|----------|------|
+| Spec | [HTOKEN-SPEC-v1.1.md](./HTOKEN-SPEC-v1.1.md) Section 20 |
+| JSON Schema | [schema/htoken-role-pay-registry.schema.json](./schema/htoken-role-pay-registry.schema.json) |
+| REFERENCE registry | [examples/role-pay-registry.us-bls-oews-may-2025.json](./examples/role-pay-registry.us-bls-oews-may-2025.json) |
+| Conversion examples | [examples/htoken-to-pay.example.json](./examples/htoken-to-pay.example.json) |
+
+Validate locally:
+
+```
+python3 tests/validate_role_pay_registry.py
+```
 
 ---
 
@@ -233,7 +263,9 @@ Ledger Entry
 |
 +-- AI Side:      ai_model, ai_provider, ai_compute_ms, ai_token_count, ai_cost_usd
 |
-+-- Human Side:   htoken_worker_id, htoken_role, htoken_hours, htoken_hourly_rate, htoken_cost_usd
++-- Human Side:   htoken_worker_id, htoken_role, htoken_role_id, htoken_hours,
+|                 htoken_hourly_rate, htoken_cost_usd,
+|                 htoken_rate_source, htoken_rate_as_of, htoken_rate_source_ref
 |
 +-- Verification: verification_status, verified_at, verified_by, verification_proof
 |
@@ -264,6 +296,8 @@ PUT    /htoken/ledger/{id}/verify  -- Verify (PENDING --> CONFIRMED)
 GET    /htoken/summary          -- Totals, savings, counts
 GET    /htoken/comparison       -- Cost analysis by workflow
 GET    /htoken/trends           -- Time-series for dashboards
+GET    /htoken/roles            -- Role-based pay registry (v1.1)
+GET    /htoken/roles/{role_id}  -- Single role, including overrides in effect
 ```
 
 ### Worker Self-Service (Optional)
@@ -282,8 +316,8 @@ All write operations require authentication (API key minimum, OAuth 2.0 recommen
 | Level | Name | What It Requires |
 |-------|------|-----------------|
 | 1 | **HTOKEN Basic** | Unified ledger, CRUD operations, verification tracking, CSV/JSON export |
-| 2 | **HTOKEN Standard** | Level 1 + AI/human fields + comparison fields + routing protocol + analytics + real-time events |
-| 3 | **HTOKEN Complete** | Level 2 + worker portal + verification escalation + multi-tenant + immutable audit trail + rate history |
+| 2 | **HTOKEN Standard** | Level 1 + AI/human fields + comparison fields + routing protocol + analytics + role-based pay lookup (or equivalent rate table) + real-time events |
+| 3 | **HTOKEN Complete** | Level 2 + worker portal + verification escalation + multi-tenant + immutable audit trail + rate history + role-pay overrides with provenance |
 
 ---
 
@@ -326,7 +360,13 @@ It can, or it can sit alongside it. HTOKEN adds the AI cost comparison and verif
 HTOKEN still works as a human-only labor accounting system. When you add AI, the comparison data starts flowing automatically.
 
 **Q: How do I estimate human_only_cost?**
-Use published rates, industry benchmarks, or your own internal rate table. Be conservative -- when uncertain, use the lower estimate. The spec requires honest baselines.
+Use a named worker's contract rate when you have one. Otherwise resolve the role through the Section 20 pay lookup (published averages, then regional or org overrides). Be conservative -- when uncertain, use the lower estimate. The spec requires honest baselines.
+
+**Q: What is one HTOKEN in hours, and how does it become money?**
+The time dimension of an HTOKEN is hours (`htoken_hours`, Section 5.1) -- there is no separate token-count unit like an AI token. Pay is `htoken_hours × resolved_hourly_rate`. The rate comes from the worker's contract, an org/regional table, or the REFERENCE role registry.
+
+**Q: Are the role table wages billing rates?**
+No. The shipped table is labeled **REFERENCE** and uses U.S. BLS OEWS May 2025 **national mean hourly wages** (employer-paid, not client billable rates, not fully burdened cost). Implementers MUST override with contract or internal rates when those are the figures that belong on the ledger. See Section 20.4 and 20.5.
 
 **Q: What about privacy? Do I have to expose worker names?**
 No. Worker identities can be anonymized in external reports (e.g., "Senior Attorney -- $300/hr" instead of a name). The spec requires GDPR/CCPA compliance.
@@ -393,8 +433,9 @@ This is a living standard. To propose changes:
 1. Open an issue describing the problem or gap
 2. Submit a pull request with your proposed spec change
 3. Include rationale and, if possible, a real-world use case
+4. If you change the role registry or schema, run `python3 tests/validate_role_pay_registry.py`
 
-All contributions must maintain backward compatibility with the current spec version.
+All contributions must maintain backward compatibility with the current spec version (additive changes bump the minor version; breaking changes bump the major version).
 
 ---
 
